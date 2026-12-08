@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#183d2c">
+    <meta name="description" content="AgroAlert : alertes météo, santé des cultures, calendrier cultural et marché agricole.">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <title>AgroAlert — votre ferme, mieux informée</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#accueil" aria-label="AgroAlert, accueil">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span>Agro<span class="brand-light">Alert</span><small>LE BON GESTE, AU BON MOMENT</small></span>
+        </a>
+        <p class="nav-label">VOTRE EXPLOITATION</p>
+        <nav class="navigation" aria-label="Navigation principale">
+          <button class="nav-item active" data-view="accueil"><span aria-hidden="true">⌂</span> Tableau de bord</button>
+          <button class="nav-item" data-view="meteo"><span aria-hidden="true">☀</span> Alertes météo <span class="nav-badge" id="alert-count">0</span></button>
+          <button class="nav-item" data-view="sante"><span aria-hidden="true">♧</span> Santé des cultures</button>
+          <button class="nav-item" data-view="calendrier"><span aria-hidden="true">▦</span> Calendrier cultural</button>
+          <button class="nav-item" data-view="marche"><span aria-hidden="true">⇄</span> Marché agricole</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="offline-card"><span class="status-dot"></span><span id="connection-status">Mode hors ligne prêt</span></div>
+          <p>Vos données restent sur cet appareil et sont disponibles sans internet.</p>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark">A</span> AgroAlert</div>
+          <div class="location"><span aria-hidden="true">⌖</span><label for="zone">Votre zone</label>
+            <select id="zone" aria-label="Zone géographique">
+              <option value="centre">Centre — Yaoundé</option>
+              <option value="littoral">Littoral — Douala</option>
+              <option value="ouest">Ouest — Bafoussam</option>
+              <option value="nord">Nord — Garoua</option>
+            </select>
+          </div>
+          <button class="icon-button" id="install-app" type="button" hidden aria-label="Installer AgroAlert">↓</button>
+          <div class="avatar" aria-label="Profil agriculteur">A</div>
+        </header>
+
+        <section class="view active" id="view-accueil">
+          <div class="welcome-row">
+            <div><p class="eyebrow" id="today-label">VOTRE FERME AUJOURD'HUI</p><h1>Bonjour, agriculteur <span aria-hidden="true">🌱</span></h1>
+              <p class="subheading">Les informations utiles pour prendre soin de vos cultures.</p></div>
+            <button class="button button-primary" data-goto="meteo">＋ Configurer mes alertes</button>
+          </div>
+          <div class="weather-banner">
+            <div><span class="eyebrow light-eyebrow">MÉTÉO LOCALE · <span id="home-zone">Yaoundé</span></span>
+              <h2 id="weather-summary">Surveillez les conditions de votre parcelle</h2>
+              <p id="weather-detail">Consultez les prévisions ou saisissez les conditions observées.</p></div>
+            <div class="weather-icon" aria-hidden="true">⛅</div>
+            <button class="button button-white" data-goto="meteo">Voir la météo <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="section-heading"><div><p class="eyebrow">EN UN COUP D'ŒIL</p><h2>Votre exploitation</h2></div><span class="muted small">Enregistré sur cet appareil</span></div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-icon green">♧</span><p>Cultures suivies</p><strong id="crop-count">3</strong><small>dans votre calendrier</small></article>
+            <article class="stat-card"><span class="stat-icon amber">☀</span><p>Alertes actives</p><strong id="home-alert-count">0</strong><small>selon vos seuils</small></article>
+            <article class="stat-card"><span class="stat-icon blue">▦</span><p>Prochaine action</p><strong class="stat-text" id="next-action">Voir le calendrier</strong><small>adaptée à votre zone</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">À FAIRE CE MOIS-CI</p><h2>Calendrier cultural</h2></div><button class="text-button" data-goto="calendrier">Tout voir →</button></div>
+              <div id="home-calendar" class="compact-list"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">ACHAT & VENTE</p><h2>Au marché</h2></div><button class="text-button" data-goto="marche">Explorer →</button></div>
+              <div id="home-market" class="market-preview"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-meteo">
+          <div class="page-heading"><p class="eyebrow">ANTICIPEZ LES RISQUES</p><h1>Alertes météo</h1><p class="subheading">Définissez vos seuils et vérifiez rapidement les conditions de votre parcelle.</p></div>
+          <div class="two-column">
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">CONDITIONS OBSERVÉES</p><h2>Vérifier les risques</h2></div><span class="stat-icon blue">☁</span></div>
+              <p class="muted">Saisissez les prévisions reçues ou les conditions observées. Les vérifications fonctionnent hors ligne.</p>
+              <form id="weather-form" class="form-grid">
+                <label>Température (°C)<input type="number" name="temperature" value="28" min="-10" max="60" required></label>
+                <label>Pluie prévue (mm)<input type="number" name="rain" value="0" min="0" max="500" required></label>
+                <button class="button button-primary full-width" type="submit">Vérifier les risques météo</button>
+              </form>
+              <div id="weather-results" class="result-box" aria-live="polite">Aucune vérification récente.</div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">VOS PRÉFÉRENCES</p><h2>Recevoir les alertes</h2></div><span class="stat-icon amber">♧</span></div>
+              <form id="settings-form" class="form-stack">
+                <label class="toggle-row"><span><strong>Notifications sur cet appareil</strong><small>Notification lorsque vous vérifiez les conditions.</small></span><input type="checkbox" name="notifications"></label>
+                <label class="toggle-row"><span><strong>Préparer les alertes SMS</strong><small>Enregistrez un numéro pour votre futur service SMS.</small></span><input type="checkbox" name="smsEnabled"></label>
+                <label>Numéro de téléphone<input type="tel" name="phone" placeholder="+237 6XX XXX XXX" autocomplete="tel"></label>
+                <button class="button button-outline" type="submit">Enregistrer mes préférences</button>
+              </form>
+              <p class="notice">Les SMS automatiques nécessitent un opérateur et un service serveur. Cette version enregistre votre préférence localement ; elle n'envoie pas de SMS.</p>
+            </article>
+          </div>
+          <article class="panel alert-panel"><div class="panel-heading"><div><p class="eyebrow">SUIVI LOCAL</p><h2>Dernières alertes</h2></div><span class="muted small">Conservées hors ligne</span></div><div id="alert-list" class="compact-list"></div></article>
+        </section>
+
+        <section class="view" id="view-sante">
+          <div class="page-heading"><p class="eyebrow">OBSERVEZ, AGISSEZ</p><h1>Santé des cultures</h1><p class="subheading">Ajoutez une photo et notez les symptômes visibles pour obtenir une première piste.</p></div>
+          <div class="two-column health-layout">
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">ANALYSE D'IMAGE</p><h2>Photographier une plante</h2></div><span class="stat-icon green">♧</span></div>
+              <label class="upload-area" for="plant-photo"><span class="upload-icon">＋</span><strong>Choisir ou prendre une photo</strong><small>JPG ou PNG · l'image est analysée sur cet appareil</small><input type="file" id="plant-photo" accept="image/*" capture="environment"></label>
+              <img id="photo-preview" class="photo-preview" alt="Aperçu de la plante sélectionnée" hidden>
+              <label class="field-label" for="crop-type">Culture observée</label>
+              <select id="crop-type"><option>Maïs</option><option>Manioc</option><option>Tomate</option><option>Haricot</option><option>Autre culture</option></select>
+              <label class="field-label symptoms-label" for="symptoms">Symptômes remarqués (facultatif)</label>
+              <select id="symptoms"><option value="">Aucun symptôme sélectionné</option><option value="spots">Taches ou points sur les feuilles</option><option value="yellow">Feuilles qui jaunissent</option><option value="wilt">Feuilles flétries</option><option value="holes">Trous ou bords rongés</option></select>
+              <button class="button button-primary full-width" id="analyze-photo" type="button" disabled>Analyser la photo</button>
+            </article>
+            <article class="panel diagnosis-panel"><div class="panel-heading"><div><p class="eyebrow">RÉSULTAT INDICATIF</p><h2>Première observation</h2></div><span class="stat-icon green">✳</span></div>
+              <div id="diagnosis-result" class="diagnosis-empty"><span aria-hidden="true">🌿</span><p>Ajoutez une photo pour commencer l'observation de votre plante.</p></div>
+              <p class="notice">Cette démonstration effectue une analyse visuelle simple, pas un diagnostic IA validé. Les couleurs seules ne permettent pas d'identifier une maladie. Demandez conseil à un agent agricole avant tout traitement.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-calendrier">
+          <div class="page-heading"><p class="eyebrow">AU RYTHME DE VOTRE RÉGION</p><h1>Calendrier cultural</h1><p class="subheading">Repères saisonniers à adapter aux pluies et à l'état réel de vos parcelles.</p></div>
+          <article class="panel calendar-panel"><div class="panel-heading"><div><p class="eyebrow">CE MOIS-CI · <span id="calendar-month"></span></p><h2>Travaux recommandés</h2></div><span class="zone-chip" id="calendar-zone"></span></div><div id="calendar-list" class="calendar-list"></div>
+            <p class="notice">Ces repères sont généraux et varient selon la variété, l'altitude et les conditions locales. Confirmez les dates auprès d'un conseiller agricole.</p>
+          </article>
+        </section>
+
+        <section class="view" id="view-marche">
+          <div class="welcome-row page-heading"><div><p class="eyebrow">DU PRODUCTEUR À L'ACHETEUR</p><h1>Marché agricole</h1><p class="subheading">Parcourez les offres enregistrées ou publiez une annonce sur cet appareil.</p></div><button class="button button-primary" id="show-listing-form">＋ Déposer une annonce</button></div>
+          <form id="listing-form" class="panel listing-form" hidden>
+            <div class="panel-heading"><div><p class="eyebrow">VENTE DIRECTE</p><h2>Nouvelle annonce</h2></div><button class="text-button" id="cancel-listing" type="button">Annuler</button></div>
+            <div class="form-grid listing-fields"><label>Produit<input name="product" required maxlength="60" placeholder="Ex. Maïs jaune"></label><label>Quantité<input name="quantity" required maxlength="40" placeholder="Ex. 10 sacs"></label><label>Prix (FCFA)<input name="price" type="number" required min="1" placeholder="Ex. 15000"></label><label>Localité<input name="location" required maxlength="60" placeholder="Ex. Bafoussam"></label><label>Contact<input name="contact" type="tel" required maxlength="30" placeholder="+237 ..."></label><button class="button button-primary align-end" type="submit">Publier sur cet appareil</button></div>
+          </form>
+          <div class="market-toolbar"><label class="search-box">⌕ <input id="market-search" type="search" placeholder="Rechercher un produit ou une localité" aria-label="Rechercher un produit ou une localité"></label><span class="muted small" id="market-count"></span></div>
+          <div id="market-list" class="market-grid"></div>
+          <p class="notice market-notice">Les annonces sont stockées localement et ne sont pas publiées sur internet. Un serveur est nécessaire pour mettre en relation les utilisateurs sur plusieurs appareils.</p>
+        </section>
+
+        <footer class="app-footer">AgroAlert · Des outils pratiques pour accompagner vos décisions agricoles.</footer>
+      </main>
+      <nav class="mobile-nav" aria-label="Navigation mobile">
+        <button class="nav-item active" data-view="accueil"><span>⌂</span>Accueil</button>
+        <button class="nav-item" data-view="meteo"><span>☀</span>Météo</button>
+        <button class="nav-item" data-view="sante"><span>♧</span>Cultures</button>
+        <button class="nav-item" data-view="calendrier"><span>▦</span>Calendrier</button>
+        <button class="nav-item" data-view="marche"><span>⇄</span>Marché</button>
+      </nav>
+    </div>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

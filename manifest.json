@@ -1,0 +1,10 @@
+{
+  "name": "AgroAlert — agriculture informée",
+  "short_name": "AgroAlert",
+  "description": "Alertes météo, santé des cultures, calendrier cultural et marché agricole.",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#183d2c"
+}
