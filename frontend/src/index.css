@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-agro-light text-agro-dark antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-agro-green text-white px-6 py-3 rounded-lg font-semibold hover:bg-agro-dark transition-colors disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply bg-white text-agro-dark border border-agro-dark/20 px-6 py-3 rounded-lg font-semibold hover:bg-agro-light/50 transition-colors;
+  }
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-agro-light/50 p-6;
+  }
+  .input-field {
+    @apply w-full px-4 py-3 rounded-lg border border-agro-light/50 focus:ring-2 focus:ring-agro-green focus:border-transparent outline-none transition-all;
+  }
+}

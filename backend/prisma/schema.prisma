@@ -1,0 +1,101 @@
+// Prisma schema for AgroAlert
+// Run: npx prisma generate && npx prisma migrate dev
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  phone     String
+  role      String   @default("farmer") // farmer | buyer | admin
+  firstName String?
+  lastName  String?
+  location  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parcels       Parcel[]
+  diagnoses     DiseaseDiagnosis[]
+  products      Product[]
+  orders        Order[]
+  alerts        Alert[]
+}
+
+model Parcel {
+  id          String   @id @default(cuid())
+  name        String
+  cropType    String
+  location    String
+  areaHectares Float?
+  plantingDate DateTime?
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diagnoses   DiseaseDiagnosis[]
+}
+
+model DiseaseDiagnosis {
+  id          String   @id @default(cuid())
+  plantType   String
+  disease     String
+  confidence  Float    @default(0)
+  recommendation String?
+  imageUrl    String?
+  parcelId    String?
+  userId      String
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parcel      Parcel?  @relation(fields: [parcelId], references: [id], onDelete: SetNull)
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  price       Float
+  quantity    Int
+  category    String
+  imageUrl    String?
+  farmerId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  farmer      User     @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  orders      Order[]
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  productId String
+  buyerId   String
+  quantity  Int
+  totalPrice Float
+  status    String   @default("pending") // pending | accepted | delivered | cancelled
+  createdAt DateTime @default(now())
+
+  product   Product  @relation(fields: [productId], references: [id])
+  buyer     User     @relation(fields: [buyerId], references: [id])
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  type      String   // weather | disease | market | general
+  phone     String?
+  userId    String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

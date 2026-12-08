@@ -1,0 +1,14 @@
+{
+  "format": "graph-model",
+  "modelTopology": {
+    "keras_version": "2.15.0",
+    "backend": "tensorflow",
+    "model_config": "{\"class_name\": \"Sequential\"}"
+  },
+  "weightsManifest": [
+    {
+      "paths": ["weights.bin"],
+      "weights": []
+    }
+  ]
+}
