@@ -1,34 +1,94 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card } from "@/components/common/Card";
 import { Button } from "@/components/common/Button";
 import { Input } from "@/components/common/Input";
-import { useMarketStore } from "@/store/useMarketStore";
+import { api } from "@/services/api";
+import { useOffline } from "@/hooks/useOffline";
+import { useUserStore } from "@/store/useUserStore";
+
+interface Product {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  quantity: number;
+  category: string;
+  imageUrl?: string;
+  farmerId: string;
+  farmerName?: string;
+  farmerLocation?: string;
+  createdAt: string;
+}
 
 export const Market = () => {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
   const [category, setCategory] = useState("");
-  const { products, addProduct } = useMarketStore();
+  const [description, setDescription] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [suggestedPrice, setSuggestedPrice] = useState<number | null>(null);
+  const { isOnline } = useOffline();
+  const { user } = useUserStore();
 
   const categories = ["Maïs", "Riz", "Tomate", "Manioc", "Banane", "Cacao", "Café", "Autre"];
 
-  const handleAddProduct = (e: React.FormEvent) => {
+  useEffect(() => {
+    loadProducts();
+  }, [isOnline]);
+
+  const loadProducts = async () => {
+    setLoading(true);
+    try {
+      const response = await api.get("/market");
+      setProducts(response.data);
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Failed to load products");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSuggestedPrice = async () => {
+    if (!category) return;
+    try {
+      const response = await api.get("/market/suggested-price", {
+        params: { category, region: user?.location || "" },
+      });
+      setSuggestedPrice(response.data.suggestedPrice);
+      setPrice(response.data.suggestedPrice.toString());
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Failed to get suggested price");
+    }
+  };
+
+  const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newProduct = {
-      id: Date.now().toString(),
+    setError("");
+
+    const productData = {
       name,
-      price: parseFloat(price) || 0,
-      quantity: parseInt(quantity) || 0,
+      description,
+      price: parseFloat(price),
+      quantity: parseInt(quantity),
       category,
-      farmerId: "current-user",
-      createdAt: new Date().toISOString(),
+      imageUrl: "",
     };
-    addProduct(newProduct as any);
-    setName("");
-    setPrice("");
-    setQuantity("");
-    setCategory("");
+
+    try {
+      const response = await api.post("/market", productData);
+      setProducts([response.data, ...products]);
+      setName("");
+      setDescription("");
+      setPrice("");
+      setQuantity("");
+      setCategory("");
+      setSuggestedPrice(null);
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Failed to publish product");
+    }
   };
 
   return (
@@ -40,6 +100,12 @@ export const Market = () => {
         </p>
       </div>
 
+      {!isOnline && (
+        <div className="px-3 py-2 rounded bg-amber-100 text-amber-800 text-xs border border-amber-200">
+          Mode hors-ligne : certaines fonctionnalités peuvent être limitées.
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <h2 className="text-lg font-bold text-agro-dark mb-4">📦 Publier un produit</h2>
@@ -49,6 +115,11 @@ export const Market = () => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
+            />
+            <Input
+              label="Description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
             />
             <select
               value={category}
@@ -68,6 +139,17 @@ export const Market = () => {
               onChange={(e) => setPrice(e.target.value)}
               required
             />
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleSuggestedPrice}
+              className="w-full"
+              disabled={!category}
+            >
+              {suggestedPrice !== null
+                ? `Prix suggéré: ${suggestedPrice} FCFA`
+                : "Prix suggéré"}
+            </Button>
             <Input
               label="Quantité"
               type="number"
@@ -75,7 +157,8 @@ export const Market = () => {
               onChange={(e) => setQuantity(e.target.value)}
               required
             />
-            <Button type="submit" variant="primary" className="w-full">
+            {error && <p className="text-sm text-agro-red">{error}</p>}
+            <Button type="submit" variant="primary" className="w-full" loading={loading}>
               Publier
             </Button>
           </form>
@@ -83,8 +166,12 @@ export const Market = () => {
 
         <Card>
           <h2 className="text-lg font-bold text-agro-dark mb-4">🛒 Produits disponibles</h2>
-          {products.length === 0 ? (
-            <p className="text-agro-dark/60 text-center py-4">Aucun produit disponible pour le moment.</p>
+          {loading ? (
+            <div className="text-center py-8">Chargement...</div>
+          ) : products.length === 0 ? (
+            <p className="text-agro-dark/60 text-center py-4">
+              Aucun produit disponible pour le moment.
+            </p>
           ) : (
             <div className="space-y-4">
               {products.map((product) => (
@@ -93,10 +180,21 @@ export const Market = () => {
                     <div>
                       <h4 className="font-bold text-agro-dark">{product.name}</h4>
                       <p className="text-sm text-agro-dark/60">{product.category}</p>
+                      {product.description && (
+                        <p className="text-sm text-agro-dark/60 mt-1">{product.description}</p>
+                      )}
+                      {product.farmerName && (
+                        <p className="text-xs text-agro-dark/40 mt-1">
+                          Par {product.farmerName}
+                          {product.farmerLocation && ` - ${product.farmerLocation}`}
+                        </p>
+                      )}
                     </div>
                     <span className="font-bold text-agro-green">{product.price} FCFA</span>
                   </div>
-                  <p className="text-sm text-agro-dark/60 mt-2">Quantité: {product.quantity}</p>
+                  <p className="text-sm text-agro-dark/60 mt-2">
+                    Quantité: {product.quantity}
+                  </p>
                 </div>
               ))}
             </div>

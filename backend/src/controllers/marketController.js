@@ -1,5 +1,6 @@
 const asyncHandler = require("express-async-handler");
 const { prisma } = require("../config/db");
+const { calculateSuggestedPrice, getNearbyUsers } = require("../services/marketService");
 
 // @desc    Get all products on the market
 // @route   GET /api/market
@@ -18,11 +19,15 @@ const getProducts = asyncHandler(async (req, res) => {
 const createProduct = asyncHandler(async (req, res) => {
   const { name, description, price, quantity, category, imageUrl } = req.body;
 
+  // Calculate suggested price based on category and farmer location
+  const farmer = await prisma.user.findUnique({ where: { id: req.user.id } });
+  const suggestedPrice = calculateSuggestedPrice(category, farmer?.location || "");
+
   const product = await prisma.product.create({
     data: {
       name,
       description,
-      price: parseFloat(price),
+      price: parseFloat(price) || suggestedPrice,
       quantity: parseInt(quantity),
       category,
       imageUrl,
@@ -57,4 +62,27 @@ const createOrder = asyncHandler(async (req, res) => {
   res.status(201).json(order);
 });
 
-module.exports = { getProducts, createProduct, createOrder };
+// @desc    Get suggested price for a product category
+// @route   GET /api/market/suggested-price
+// @access  Public
+const getSuggestedPrice = asyncHandler(async (req, res) => {
+  const { category, region } = req.query;
+  const price = calculateSuggestedPrice(category || "maize", region || "");
+  res.json({ category, region, suggestedPrice: price });
+});
+
+// @desc    Get nearby farmers/buyers
+// @route   GET /api/market/nearby
+// @access  Private
+const getNearby = asyncHandler(async (req, res) => {
+  const { lat, lon, radiusKm } = req.query;
+  if (!lat || !lon) {
+    res.status(400);
+    throw new Error("Latitude and longitude are required");
+  }
+
+  const users = await getNearbyUsers(parseFloat(lat), parseFloat(lon), parseInt(radiusKm) || 50);
+  res.json({ nearbyUsers: users, count: users.length });
+});
+
+module.exports = { getProducts, createProduct, createOrder, getSuggestedPrice, getNearby };

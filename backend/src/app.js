@@ -12,6 +12,7 @@ const diseaseRoutes = require("./routes/diseaseRoutes");
 const parcelRoutes = require("./routes/parcelRoutes");
 const marketRoutes = require("./routes/marketRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const uploadRoutes = require("./routes/uploadRoutes");
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.use("/api/disease", diseaseRoutes);
 app.use("/api/parcels", parcelRoutes);
 app.use("/api/market", marketRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/upload", uploadRoutes);
 
 // 404 handler
 app.use((req, res) => {

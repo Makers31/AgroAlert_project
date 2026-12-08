@@ -5,8 +5,10 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Weather from "./pages/Weather";
 import DiseaseDetection from "./pages/DiseaseDetection";
+import DiseaseHistory from "./pages/DiseaseHistory";
 import Calendar from "./pages/Calendar";
 import Market from "./pages/Market";
+import Orders from "./pages/Orders";
 import Parcels from "./pages/Parcels";
 import { useUserStore } from "./store/useUserStore";
 
@@ -28,6 +30,24 @@ function App() {
                   <>
                     <a href="/dashboard" className="text-agro-dark hover:text-agro-green">
                       Tableau de bord
+                    </a>
+                    <a href="/weather" className="text-agro-dark hover:text-agro-green">
+                      Météo
+                    </a>
+                    <a href="/disease" className="text-agro-dark hover:text-agro-green">
+                      Détection maladie
+                    </a>
+                    <a href="/disease-history" className="text-agro-dark hover:text-agro-green">
+                      Historique
+                    </a>
+                    <a href="/market" className="text-agro-dark hover:text-agro-green">
+                      Marché
+                    </a>
+                    <a href="/orders" className="text-agro-dark hover:text-agro-green">
+                      Mes commandes
+                    </a>
+                    <a href="/parcels" className="text-agro-dark hover:text-agro-green">
+                      Mes parcelles
                     </a>
                     <button
                       onClick={logout}
@@ -59,8 +79,10 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/weather" element={<Weather />} />
             <Route path="/disease" element={<DiseaseDetection />} />
+            <Route path="/disease-history" element={<DiseaseHistory />} />
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/market" element={<Market />} />
+            <Route path="/orders" element={<Orders />} />
             <Route path="/parcels" element={<Parcels />} />
           </Routes>
         </main>
